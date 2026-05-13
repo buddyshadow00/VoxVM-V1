@@ -3,13 +3,30 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: VoxVM VPS Management Panel API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: dashboard
+    description: Dashboard stats
+  - name: nodes
+    description: Node management
+  - name: servers
+    description: VPS server management
+  - name: users
+    description: User management
+  - name: profile
+    description: Profile management
+  - name: panel
+    description: Panel settings
+  - name: terminal
+    description: Terminal/console operations
+
 paths:
   /healthz:
     get:
@@ -24,6 +41,533 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Not authenticated
+
+  /dashboard:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/activity:
+    get:
+      operationId: getDashboardActivity
+      tags: [dashboard]
+      summary: Get recent activity feed
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityEvent"
+
+  /nodes:
+    get:
+      operationId: listNodes
+      tags: [nodes]
+      summary: List all nodes
+      responses:
+        "200":
+          description: List of nodes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Node"
+    post:
+      operationId: createNode
+      tags: [nodes]
+      summary: Add a remote node
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NodeInput"
+      responses:
+        "201":
+          description: Node created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Node"
+
+  /nodes/{id}:
+    get:
+      operationId: getNode
+      tags: [nodes]
+      summary: Get a node
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Node details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Node"
+    patch:
+      operationId: updateNode
+      tags: [nodes]
+      summary: Update a node
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NodeUpdate"
+      responses:
+        "200":
+          description: Node updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Node"
+    delete:
+      operationId: deleteNode
+      tags: [nodes]
+      summary: Delete a node
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Node deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /nodes/{id}/stats:
+    get:
+      operationId: getNodeStats
+      tags: [nodes]
+      summary: Get live node resource stats
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Node live stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NodeStats"
+
+  /servers:
+    get:
+      operationId: listServers
+      tags: [servers]
+      summary: List all VPS servers
+      responses:
+        "200":
+          description: List of servers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Server"
+    post:
+      operationId: createServer
+      tags: [servers]
+      summary: Create a VPS server
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServerInput"
+      responses:
+        "201":
+          description: Server created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Server"
+
+  /servers/{id}:
+    get:
+      operationId: getServer
+      tags: [servers]
+      summary: Get server details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Server details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Server"
+    delete:
+      operationId: deleteServer
+      tags: [servers]
+      summary: Delete a server
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Server deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /servers/{id}/start:
+    post:
+      operationId: startServer
+      tags: [servers]
+      summary: Start a server
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Server started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /servers/{id}/stop:
+    post:
+      operationId: stopServer
+      tags: [servers]
+      summary: Stop a server
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Server stopped
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /servers/{id}/restart:
+    post:
+      operationId: restartServer
+      tags: [servers]
+      summary: Restart a server
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Server restarted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /servers/{id}/stats:
+    get:
+      operationId: getServerStats
+      tags: [servers]
+      summary: Get live server resource stats
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Server live stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServerStats"
+
+  /servers/{id}/console:
+    post:
+      operationId: executeServerCommand
+      tags: [servers]
+      summary: Execute a command in the server console
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConsoleInput"
+      responses:
+        "200":
+          description: Command output
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsoleOutput"
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserInput"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /profile:
+    get:
+      operationId: getProfile
+      tags: [profile]
+      summary: Get admin profile
+      responses:
+        "200":
+          description: Profile data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+    patch:
+      operationId: updateProfile
+      tags: [profile]
+      summary: Update profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdate"
+      responses:
+        "200":
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+
+  /panel/settings:
+    get:
+      operationId: getPanelSettings
+      tags: [panel]
+      summary: Get panel settings
+      responses:
+        "200":
+          description: Panel settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PanelSettings"
+    patch:
+      operationId: updatePanelSettings
+      tags: [panel]
+      summary: Update panel settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PanelSettingsUpdate"
+      responses:
+        "200":
+          description: Settings updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PanelSettings"
+
+  /terminal:
+    post:
+      operationId: executeTerminalCommand
+      tags: [terminal]
+      summary: Execute a shell command on the host
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TerminalInput"
+      responses:
+        "200":
+          description: Command output
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsoleOutput"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +578,365 @@ components:
       required:
         - status
 
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    LoginInput:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+
+    AuthUser:
+      type: object
+      required: [id, username, role, email]
+      properties:
+        id:
+          type: string
+        username:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        avatar:
+          type: ["string", "null"]
+
+    DashboardStats:
+      type: object
+      required: [totalServers, runningServers, stoppedServers, totalNodes, onlineNodes, cpuUsage, ramUsage, ramUsed, ramTotal, storageUsage, storageUsed, storageTotal, uptime]
+      properties:
+        totalServers:
+          type: integer
+        runningServers:
+          type: integer
+        stoppedServers:
+          type: integer
+        totalNodes:
+          type: integer
+        onlineNodes:
+          type: integer
+        cpuUsage:
+          type: number
+        ramUsage:
+          type: number
+        ramUsed:
+          type: number
+        ramTotal:
+          type: number
+        storageUsage:
+          type: number
+        storageUsed:
+          type: number
+        storageTotal:
+          type: number
+        uptime:
+          type: number
+
+    ActivityEvent:
+      type: object
+      required: [id, type, message, timestamp]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        message:
+          type: string
+        timestamp:
+          type: string
+        serverId:
+          type: ["string", "null"]
+        serverName:
+          type: ["string", "null"]
+
+    Node:
+      type: object
+      required: [id, name, hostname, ip, cpuCores, totalRam, totalStorage, status, isLocal, createdAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        hostname:
+          type: string
+        ip:
+          type: string
+        cpuCores:
+          type: integer
+        totalRam:
+          type: number
+        totalStorage:
+          type: number
+        status:
+          type: string
+        isLocal:
+          type: boolean
+        location:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    NodeInput:
+      type: object
+      required: [name, hostname, ip]
+      properties:
+        name:
+          type: string
+        hostname:
+          type: string
+        ip:
+          type: string
+        location:
+          type: string
+
+    NodeUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        hostname:
+          type: string
+        ip:
+          type: string
+        location:
+          type: string
+
+    NodeStats:
+      type: object
+      required: [nodeId, cpuUsage, ramUsage, ramUsed, ramTotal, storageUsage, storageUsed, storageTotal, networkIn, networkOut]
+      properties:
+        nodeId:
+          type: string
+        cpuUsage:
+          type: number
+        ramUsage:
+          type: number
+        ramUsed:
+          type: number
+        ramTotal:
+          type: number
+        storageUsage:
+          type: number
+        storageUsed:
+          type: number
+        storageTotal:
+          type: number
+        networkIn:
+          type: number
+        networkOut:
+          type: number
+
+    Server:
+      type: object
+      required: [id, name, nodeId, nodeName, image, cpu, ram, storage, status, ip, createdAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        nodeId:
+          type: string
+        nodeName:
+          type: string
+        image:
+          type: string
+        cpu:
+          type: integer
+        ram:
+          type: number
+        storage:
+          type: number
+        status:
+          type: string
+        ip:
+          type: string
+        uptime:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+
+    ServerInput:
+      type: object
+      required: [name, nodeId, image, cpu, ram, storage]
+      properties:
+        name:
+          type: string
+        nodeId:
+          type: string
+        image:
+          type: string
+        cpu:
+          type: integer
+        ram:
+          type: number
+        storage:
+          type: number
+
+    ServerStats:
+      type: object
+      required: [serverId, cpuUsage, ramUsage, ramUsed, ramTotal, storageUsage, storageUsed, storageTotal, networkIn, networkOut, uptime]
+      properties:
+        serverId:
+          type: string
+        cpuUsage:
+          type: number
+        ramUsage:
+          type: number
+        ramUsed:
+          type: number
+        ramTotal:
+          type: number
+        storageUsage:
+          type: number
+        storageUsed:
+          type: number
+        storageTotal:
+          type: number
+        networkIn:
+          type: number
+        networkOut:
+          type: number
+        uptime:
+          type: number
+
+    ConsoleInput:
+      type: object
+      required: [command]
+      properties:
+        command:
+          type: string
+
+    ConsoleOutput:
+      type: object
+      required: [output, exitCode, timestamp]
+      properties:
+        output:
+          type: string
+        exitCode:
+          type: integer
+        timestamp:
+          type: string
+
+    TerminalInput:
+      type: object
+      required: [command]
+      properties:
+        command:
+          type: string
+
+    User:
+      type: object
+      required: [id, username, email, role, createdAt]
+      properties:
+        id:
+          type: string
+        username:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        avatar:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        lastLogin:
+          type: ["string", "null"]
+
+    UserInput:
+      type: object
+      required: [username, email, password, role]
+      properties:
+        username:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+
+    UserUpdate:
+      type: object
+      properties:
+        username:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+
+    Profile:
+      type: object
+      required: [id, username, email, role]
+      properties:
+        id:
+          type: string
+        username:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        avatar:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ProfileUpdate:
+      type: object
+      properties:
+        username:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        avatar:
+          type: string
+
+    PanelSettings:
+      type: object
+      required: [panelName, maintenanceMode, allowRegistration, sessionTimeout, maxServersPerUser]
+      properties:
+        panelName:
+          type: string
+        maintenanceMode:
+          type: boolean
+        allowRegistration:
+          type: boolean
+        sessionTimeout:
+          type: integer
+        maxServersPerUser:
+          type: integer
+        theme:
+          type: string
+        apiKey:
+          type: ["string", "null"]
+
+    PanelSettingsUpdate:
+      type: object
+      properties:
+        panelName:
+          type: string
+        maintenanceMode:
+          type: boolean
+        allowRegistration:
+          type: boolean
+        sessionTimeout:
+          type: integer
+        maxServersPerUser:
+          type: integer
+        theme:
+          type: string

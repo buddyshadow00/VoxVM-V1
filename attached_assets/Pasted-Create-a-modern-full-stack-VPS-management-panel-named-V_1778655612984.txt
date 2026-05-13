@@ -1,0 +1,228 @@
+Create a modern full-stack VPS management panel named “VoxVM” using Node.js, Express.js, HTML, CSS, and Vanilla JavaScript. The entire backend must run from a single file called backend.js. The panel must use a dark premium UI theme with glassmorphism, smooth animations, rounded corners, white primary buttons, Inter font, responsive layout, and a professional dashboard similar to modern cloud platforms.
+
+The project structure must be:
+
+VoxVM/
+
+* backend.js
+* auth.html
+* dashboard.html
+* nodes.html
+* users.html
+* panel.html
+* server.html
+* sm.html
+* profile.html
+* package.json
+* /data
+
+  * users.json
+  * nodes.json
+  * servers.json
+  * settings.json
+* /logs
+
+  * backend.log
+
+Requirements:
+
+1. Authentication System
+
+* Single admin-only system
+* Default credentials:
+  username: admin
+  password: admin123
+* Login page in auth.html
+* No public registration
+* Sessions using express-session
+* bcrypt password hashing
+* Logout support
+* Session protection on APIs
+
+2. Backend
+
+* Single backend.js file
+* Express.js server
+* Serve all HTML files
+* JSON-based database system
+* Automatically create data folder/files if missing
+* Automatically create admin user on first boot
+* Automatically create localnode using real machine specs from os module
+* Store all data persistently
+* Fully working APIs
+* Real command execution support using child_process.exec
+* Proper error handling
+* Logging support
+* Realtime stats endpoints
+
+3. Dashboard
+
+* Left sidebar navigation
+* Dashboard cards
+* Live CPU usage
+* Live RAM usage
+* Live storage usage
+* Total servers
+* Running servers
+* Total nodes
+* System uptime
+* Beautiful animated charts using pure CSS/JS
+
+4. Nodes Page
+
+* List all nodes
+* Local node auto-created
+* Show:
+
+  * hostname
+  * cpu cores
+  * total ram
+  * storage
+  * status
+  * ip
+* Edit node support
+* Delete external nodes support
+* Add remote nodes
+
+5. Users Page
+
+* Admin user management
+* View users
+* Edit users
+* Delete users
+* Change passwords
+* Role system
+* Search/filter users
+
+6. Panel Page
+
+* Global settings
+* Panel name
+* Maintenance mode
+* Theme settings
+* API settings
+* Security settings
+* Save settings persistently
+
+7. Server Page
+
+* Create LXC VPS containers
+* Select:
+
+  * name
+  * image
+  * cpu
+  * ram
+  * storage
+  * node
+* Show VPS list
+* Search VPS
+* Status badges
+* Live state updates
+* Buttons:
+
+  * manage
+  * start
+  * stop
+  * restart
+  * delete
+
+8. Server Manager Page (sm.html)
+
+* Individual server management dashboard
+* Realtime resource monitoring
+* CPU graph
+* RAM graph
+* Network graph
+* Storage graph
+* Start/Stop/Restart/Delete controls
+* Live terminal console
+* Execute shell commands
+* Show command output
+* Server information section
+* Uptime
+* IP
+* Node
+* Container status
+* Beautiful terminal UI
+
+9. Profile Page
+
+* Admin profile
+* Change username
+* Change password
+* Change email
+* Upload avatar
+* Security settings
+* Session management
+
+10. LXC Support
+
+* Integrate LXC/Incus command execution
+* Use child_process.exec
+* Placeholder commands initially:
+
+  * lxc launch
+  * lxc stop
+  * lxc restart
+  * lxc delete
+  * lxc exec
+* Store VPS metadata in servers.json
+* Realtime status sync
+
+11. Frontend
+
+* Every page must be standalone single-file HTML with embedded CSS and JS
+* All pages connected together
+* Mobile responsive
+* Premium cloud UI
+* Smooth transitions
+* Hover effects
+* Sidebar navigation
+* No frameworks
+* No React
+* No Vue
+* Only Vanilla JS
+
+12. APIs
+    Create fully working APIs:
+
+* /api/login
+* /api/logout
+* /api/dashboard
+* /api/nodes
+* /api/users
+* /api/profile
+* /api/servers
+* /api/servers/create
+* /api/servers/:id/start
+* /api/servers/:id/stop
+* /api/servers/:id/restart
+* /api/servers/:id/delete
+* /api/terminal
+* /api/panel/settings
+
+13. Additional Requirements
+
+* Auto-save all data
+* Fully functional
+* No placeholders in UI
+* Production-like design
+* Clean code
+* Realtime updates using polling
+* Working terminal output
+* Fully connected frontend/backend
+* Complete package.json
+* Ready to run with:
+  npm install
+  node backend.js
+
+14. Install Packages
+    Use:
+
+* express
+* express-session
+* bcrypt
+
+15. Final Goal
+    Generate the entire working project with all HTML files and backend.js fully implemented and interconnected like a real VPS hosting panel similar to Proxmox/Pterodactyl/VirtFusion but lightweight and single-file based.
