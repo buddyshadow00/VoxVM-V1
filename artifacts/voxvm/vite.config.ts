@@ -66,6 +66,15 @@ export default defineConfig({
     fs: {
       strict: true,
     },
+    // Proxy /api to the backend when running locally (outside Replit's global reverse proxy)
+    ...(process.env.REPL_ID === undefined && {
+      proxy: {
+        "/api": {
+          target: `http://localhost:${process.env.API_PORT ?? 8080}`,
+          changeOrigin: true,
+        },
+      },
+    }),
   },
   preview: {
     port,
